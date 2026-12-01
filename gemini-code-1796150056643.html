@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color My Messages — Custom iMessage Themes &amp; Bubble Styles</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .bubble-transition {
+      transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-purple-200 selection:text-purple-900">
+
+  <!-- Background Ambient Glow -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-pink-300/30 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/4 -right-32 w-[28rem] h-[28rem] bg-purple-300/30 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/3 w-96 h-96 bg-blue-300/20 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/70">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 font-extrabold text-lg tracking-tight text-slate-900">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-pink-500 via-purple-500 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-purple-500/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+        </span>
+        <span>Color My Messages</span>
+      </a>
+
+      <nav class="hidden sm:flex items-center gap-8 text-sm font-semibold text-slate-600">
+        <a href="#preview" class="hover:text-purple-600 transition">Live Preview</a>
+        <a href="#features" class="hover:text-purple-600 transition">Features</a>
+        <a href="#how-it-works" class="hover:text-purple-600 transition">How It Works</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main id="preview" class="max-w-6xl mx-auto px-6 pt-12 pb-20 lg:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+      <!-- Left Content -->
+      <div class="lg:col-span-7 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 bg-white border border-purple-200/80 px-3.5 py-1.5 rounded-full text-xs font-bold text-purple-700 shadow-sm mb-6">
+          <span class="w-2 h-2 rounded-full bg-purple-600 animate-pulse"></span>
+          iOS 17 &amp; iOS 18 Theme Pack
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1] mb-6">
+          Give your <span class="bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 bg-clip-text text-transparent">iMessage bubbles</span> a fresh look.
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed mb-8">
+          Pick a preset theme or create your own custom bubble color, preview it live on the iPhone, and unlock it for your device.
+        </p>
+
+        <!-- Interactive Theme Switcher + Custom Color Picker -->
+        <div class="bg-white/95 border border-slate-200/90 rounded-2xl p-4 sm:p-5 max-w-md mx-auto lg:mx-0 mb-8 shadow-sm text-left">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Preset Palettes</span>
+            <span id="activeThemeName" class="text-xs font-bold text-purple-600">Hyper Violet</span>
+          </div>
+
+          <!-- Preset Swatches -->
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+            <button
+              type="button"
+              onclick="setPresetTheme('Hyper Violet', '#ec4899', '#8b5cf6', this)"
+              aria-label="Hyper Violet"
+              class="theme-btn w-9 h-9 rounded-full ring-2 ring-offset-2 ring-purple-600 transition transform hover:scale-110"
+              style="background: linear-gradient(135deg, #ec4899, #8b5cf6);"
+            ></button>
+            <button
+              type="button"
+              onclick="setPresetTheme('Ocean Breeze', '#06b6d4', '#2563eb', this)"
+              aria-label="Ocean Breeze"
+              class="theme-btn w-9 h-9 rounded-full ring-offset-2 transition transform hover:scale-110"
+              style="background: linear-gradient(135deg, #06b6d4, #2563eb);"
+            ></button>
+            <button
+              type="button"
+              onclick="setPresetTheme('Sunset Coral', '#f97316', '#e11d48', this)"
+              aria-label="Sunset Coral"
+              class="theme-btn w-9 h-9 rounded-full ring-offset-2 transition transform hover:scale-110"
+              style="background: linear-gradient(135deg, #f97316, #e11d48);"
+            ></button>
+            <button
+              type="button"
+              onclick="setPresetTheme('Emerald Mint', '#10b981', '#0d9488', this)"
+              aria-label="Emerald Mint"
+              class="theme-btn w-9 h-9 rounded-full ring-offset-2 transition transform hover:scale-110"
+              style="background: linear-gradient(135deg, #10b981, #0d9488);"
+            ></button>
+            <button
+              type="button"
+              onclick="setPresetTheme('Midnight Noir', '#334155', '#0f172a', this)"
+              aria-label="Midnight Noir"
+              class="theme-btn w-9 h-9 rounded-full ring-offset-2 transition transform hover:scale-110"
+              style="background: linear-gradient(135deg, #334155, #0f172a);"
+            ></button>
+          </div>
+
+          <!-- Custom Color Picker Section -->
+          <div class="pt-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Customize Your Color</span>
+              <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  id="btnModeGradient"
+                  onclick="setColorMode('gradient')"
+                  class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition"
+                >
+                  Gradient
+                </button>
+                <button
+                  type="button"
+                  id="btnModeSolid"
+                  onclick="setColorMode('solid')"
+                  class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition"
+                >
+                  Solid
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 rounded-xl p-2 cursor-pointer transition">
+                <input
+                  type="color"
+                  id="colorStart"
+                  value="#ec4899"
+                  oninput="applyCustomColor()"
+                  class="w-8 h-8 shrink-0"
+                />
+                <div class="min-w-0">
+                  <div id="colorStartLabel" class="text-[10px] font-semibold text-slate-400 uppercase">Start Color</div>
+                  <div id="colorStartHex" class="text-xs font-bold text-slate-800 uppercase">#EC4899</div>
+                </div>
+              </label>
+
+              <label id="colorEndWrapper" class="flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 rounded-xl p-2 cursor-pointer transition">
+                <input
+                  type="color"
+                  id="colorEnd"
+                  value="#8b5cf6"
+                  oninput="applyCustomColor()"
+                  class="w-8 h-8 shrink-0"
+                />
+                <div class="min-w-0">
+                  <div class="text-[10px] font-semibold text-slate-400 uppercase">End Color</div>
+                  <div id="colorEndHex" class="text-xs font-bold text-slate-800 uppercase">#8B5CF6</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3.5 justify-center lg:justify-start">
+          <button
+            type="button"
+            onclick="openLockerModal()"
+            class="px-7 py-4 rounded-2xl font-bold text-white bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 hover:opacity-95 shadow-lg shadow-purple-500/25 transition flex items-center justify-center gap-2"
+          >
+            <span>Get Selected Theme</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onclick="togglePhoneMode()"
+            class="px-6 py-4 rounded-2xl font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition flex items-center justify-center gap-2"
+          >
+            <span id="modeIcon">🌙</span>
+            <span id="modeLabel">Preview Dark Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Content: Interactive iPhone Mockup -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="animate-float relative w-[305px] bg-slate-900 rounded-[48px] p-3 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.35)] border border-slate-700">
+          <div id="phoneScreen" class="bg-white text-slate-900 rounded-[38px] overflow-hidden flex flex-col h-[610px] transition-colors duration-300">
+            
+            <!-- Status Bar & Dynamic Island -->
+            <div class="px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-bold">
+              <span>9:41</span>
+              <div class="w-24 h-6 bg-black rounded-full flex items-center justify-end px-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span>5G</span>
+                <span>100%</span>
+              </div>
+            </div>
+
+            <!-- Chat Header -->
+            <div id="chatHeader" class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between transition-colors duration-300">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-500 to-purple-500 text-white font-bold text-xs flex items-center justify-center">
+                  SL
+                </div>
+                <div>
+                  <div class="text-xs font-bold leading-tight">Sara L.</div>
+                  <div class="text-[10px] text-slate-400">iMessage • Active now</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">Custom</span>
+            </div>
+
+            <!-- Messages List -->
+            <div id="chatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto text-xs">
+              <div class="text-center text-[10px] text-slate-400 my-1">Today 9:40 AM</div>
+
+              <div class="flex justify-start">
+                <div class="incoming-bubble bg-slate-100 text-slate-800 px-3.5 py-2.5 rounded-2xl rounded-bl-sm max-w-[78%] leading-relaxed">
+                  Wait how did you change your chat bubble colors?! 😍
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <div class="outgoing-bubble bubble-transition text-white px-3.5 py-2.5 rounded-2xl rounded-br-sm max-w-[78%] leading-relaxed shadow-sm" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">
+                  Using Color My Messages! Pick any color or make your own gradient on the left ✨
+                </div>
+              </div>
+
+              <div class="flex justify-start">
+                <div class="incoming-bubble bg-slate-100 text-slate-800 px-3.5 py-2.5 rounded-2xl rounded-bl-sm max-w-[78%] leading-relaxed">
+                  That color looks so clean!
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <div class="outgoing-bubble bubble-transition text-white px-3.5 py-2.5 rounded-2xl rounded-br-sm max-w-[78%] leading-relaxed shadow-sm" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">
+                  Type a message below to test your custom bubble live 👇
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Mini Input -->
+            <form onsubmit="sendDemoMessage(event)" id="chatInputBar" class="p-3 border-t border-slate-100 flex items-center gap-2 transition-colors duration-300">
+              <input
+                id="demoInput"
+                type="text"
+                maxlength="60"
+                placeholder="iMessage..."
+                class="flex-1 text-xs bg-slate-100 text-slate-800 placeholder-slate-400 px-3.5 py-2 rounded-full focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+              <button
+                type="submit"
+                aria-label="Send message"
+                class="outgoing-bubble bubble-transition w-8 h-8 rounded-full text-white flex items-center justify-center shrink-0 shadow-sm"
+                style="background: linear-gradient(135deg, #ec4899, #8b5cf6);"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                </svg>
+              </button>
+            </form>
+
+            <!-- Home Indicator -->
+            <div class="py-2 flex justify-center">
+              <div id="homeIndicator" class="w-28 h-1 bg-slate-900 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Features Section -->
+  <section id="features" class="max-w-6xl mx-auto px-6 py-20 border-t border-slate-200/70">
+    <div class="text-center max-w-2xl mx-auto mb-14">
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mb-4">
+        Built for expressive messaging
+      </h2>
+      <p class="text-slate-600 text-base sm:text-lg">
+        Everything you need to personalize your chat aesthetic with clean gradients, solid colors, and curated themes.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white border border-slate-200/80 rounded-3xl p-8 shadow-sm hover:shadow-md transition">
+        <div class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center mb-5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 mb-2.5">Unlimited Custom Colors</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">
+          Mix any two colors into a smooth gradient or pick your favorite solid shade with live Light and Dark Mode preview.
+        </p>
+      </div>
+
+      <div class="bg-white border border-slate-200/80 rounded-3xl p-8 shadow-sm hover:shadow-md transition">
+        <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mb-5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 mb-2.5">Per-Contact Themes</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">
+          Assign unique bubble colors for your best friends, family, or group chats to make every thread stand out.
+        </p>
+      </div>
+
+      <div class="bg-white border border-slate-200/80 rounded-3xl p-8 shadow-sm hover:shadow-md transition">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 mb-2.5">Instant iOS Activation</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">
+          Generate your custom color profile in seconds and activate it right on your iPhone with zero technical setup.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section id="how-it-works" class="max-w-6xl mx-auto px-6 py-16">
+    <div class="bg-white border border-slate-200/80 rounded-3xl p-8 sm:p-12 shadow-sm">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-8 text-center">How to get started in 3 steps</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="flex flex-col items-center text-center">
+          <span class="w-10 h-10 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center mb-4">1</span>
+          <h3 class="font-bold text-slate-900 mb-1.5">Design Your Bubble</h3>
+          <p class="text-sm text-slate-600">Select a preset palette or pick your own custom colors in the live preview.</p>
+        </div>
+        <div class="flex flex-col items-center text-center">
+          <span class="w-10 h-10 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center mb-4">2</span>
+          <h3 class="font-bold text-slate-900 mb-1.5">Complete Quick Verification</h3>
+          <p class="text-sm text-slate-600">Click "Get Selected Theme" and complete one quick human verification step.</p>
+        </div>
+        <div class="flex flex-col items-center text-center">
+          <span class="w-10 h-10 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center mb-4">3</span>
+          <h3 class="font-bold text-slate-900 mb-1.5">Apply to iMessage</h3>
+          <p class="text-sm text-slate-600">Unlock your custom preset and start messaging with your new bubble style.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="max-w-6xl mx-auto px-6 py-12">
+    <div class="bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 rounded-3xl p-10 sm:p-14 text-center text-white shadow-xl shadow-purple-500/20">
+      <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">Ready to upgrade your chats?</h2>
+      <p class="text-purple-100 max-w-xl mx-auto mb-8 text-base sm:text-lg">
+        Unlock your custom bubble theme now and transform your iMessage experience.
+      </p>
+      <button
+        type="button"
+        onclick="openLockerModal()"
+        class="bg-white text-purple-700 hover:bg-slate-100 font-bold px-8 py-4 rounded-2xl shadow-md transition"
+      >
+        Get Selected Theme
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl mx-auto px-6 py-10 text-center text-xs text-slate-500 border-t border-slate-200/70 mt-8">
+    <p>Color My Messages customization page. Independent promotional page not affiliated with Apple Inc.</p>
+  </footer>
+
+  <!-- Embedded Content Locker Pop-up Modal (Stays on the same page) -->
+  <div
+    id="lockerModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-3 sm:p-4"
+    onclick="if (event.target === this) closeLockerModal()"
+  >
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 relative overflow-hidden flex flex-col max-h-[92vh]">
+      
+      <!-- Modal Top Header -->
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span
+            id="lockerColorDot"
+            class="w-4 h-4 rounded-full shadow-inner shrink-0"
+            style="background: linear-gradient(135deg, #ec4899, #8b5cf6);"
+          ></span>
+          <span class="text-xs font-extrabold text-slate-800 tracking-tight" id="lockerThemeCode">CMM-HYPER-VIOLET</span>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeLockerModal()"
+          aria-label="Close modal"
+          class="w-8 h-8 rounded-full bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Step 1: Preparing Theme Animation -->
+      <div id="lockerPreparing" class="p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-7 h-7 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+        </div>
+
+        <h3 class="text-xl font-extrabold text-slate-900 mb-1">Preparing Your Theme...</h3>
+        <p id="prepStatusText" class="text-xs text-slate-500 mb-5">Building custom color profile...</p>
+
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-2">
+          <div
+            id="prepProgressBar"
+            class="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 transition-all duration-300"
+            style="width: 0%;"
+          ></div>
+        </div>
+        <div class="text-xs font-bold text-purple-600"><span id="prepPercent">0</span>%</div>
+      </div>
+
+      <!-- Step 2: Embedded Locker Inside Pop-up (No Redirect) -->
+      <div id="lockerVerifyStep" class="hidden flex-col flex-1 overflow-hidden">
+        <!-- Mini Instruction Banner -->
+        <div class="px-5 py-3 bg-amber-50/90 border-b border-amber-100 text-center shrink-0">
+          <div class="inline-flex items-center gap-1.5 text-amber-800 text-xs font-extrabold">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+            <span>Complete 1 quick verification below to unlock your theme</span>
+          </div>
+        </div>
+
+        <!-- Embedded Locker Iframe Container -->
+        <div class="relative w-full h-[460px] sm:h-[500px] bg-slate-50">
+          <!-- Loading Indicator Behind Iframe -->
+          <div id="iframeLoader" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs gap-2 pointer-events-none">
+            <svg class="w-6 h-6 animate-spin text-purple-600" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <span>Loading verification offers...</span>
+          </div>
+
+          <iframe
+            id="lockerIframe"
+            src="about:blank"
+            title="Human Verification"
+            onload="if(this.src !== 'about:blank') document.getElementById('iframeLoader').classList.add('hidden')"
+            class="relative z-10 w-full h-full border-0"
+            allow="clipboard-write"
+          ></iframe>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const LOCKER_URL = 'https://trkoffer.net/cl/i/vedlmx';
+
+    let colorMode = 'gradient'; // 'gradient' | 'solid'
+    let startHex = '#ec4899';
+    let endHex = '#8b5cf6';
+    let currentBackground = 'linear-gradient(135deg, #ec4899, #8b5cf6)';
+    let currentTextColor = '#ffffff';
+    let currentThemeSlug = 'CMM-HYPER-VIOLET';
+    let isDarkPhone = false;
+    let prepTimer = null;
+
+    function getContrastColor(hex1, hex2) {
+      function luminance(hex) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16);
+        const g = parseInt(clean.substring(2, 4), 16);
+        const b = parseInt(clean.substring(4, 6), 16);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      }
+      const avgLum = colorMode === 'solid'
+        ? luminance(hex1)
+        : (luminance(hex1) + luminance(hex2)) / 2;
+      return avgLum > 0.68 ? '#0f172a' : '#ffffff';
+    }
+
+    function updateBubbleStyles(labelName, slugName) {
+      currentBackground = colorMode === 'solid'
+        ? startHex
+        : `linear-gradient(135deg, ${startHex}, ${endHex})`;
+      currentTextColor = getContrastColor(startHex, endHex);
+      currentThemeSlug = slugName;
+
+      document.getElementById('activeThemeName').textContent = labelName;
+      document.getElementById('lockerThemeCode').textContent = currentThemeSlug;
+
+      const lockerDot = document.getElementById('lockerColorDot');
+      if (lockerDot) {
+        lockerDot.style.background = currentBackground;
+      }
+
+      document.querySelectorAll('.outgoing-bubble').forEach((el) => {
+        el.style.background = currentBackground;
+        el.style.color = currentTextColor;
+      });
+    }
+
+    function setPresetTheme(name, c1, c2, btnElement) {
+      colorMode = 'gradient';
+      startHex = c1;
+      endHex = c2;
+
+      document.getElementById('colorStart').value = c1;
+      document.getElementById('colorEnd').value = c2;
+      document.getElementById('colorStartHex').textContent = c1.toUpperCase();
+      document.getElementById('colorEndHex').textContent = c2.toUpperCase();
+      syncModeButtons();
+
+      const slug = 'CMM-' + name.toUpperCase().replace(/\s+/g, '-');
+      updateBubbleStyles(name, slug);
+
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.classList.remove('ring-2', 'ring-purple-600');
+      });
+      if (btnElement) {
+        btnElement.classList.add('ring-2', 'ring-purple-600');
+      }
+    }
+
+    function setColorMode(mode) {
+      colorMode = mode;
+      syncModeButtons();
+      applyCustomColor();
+    }
+
+    function syncModeButtons() {
+      const btnGrad = document.getElementById('btnModeGradient');
+      const btnSolid = document.getElementById('btnModeSolid');
+      const endWrapper = document.getElementById('colorEndWrapper');
+      const startLabel = document.getElementById('colorStartLabel');
+
+      if (colorMode === 'solid') {
+        btnSolid.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition';
+        btnGrad.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+        endWrapper.classList.add('opacity-40', 'pointer-events-none');
+        startLabel.textContent = 'Bubble Color';
+      } else {
+        btnGrad.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition';
+        btnSolid.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition';
+        endWrapper.classList.remove('opacity-40', 'pointer-events-none');
+        startLabel.textContent = 'Start Color';
+      }
+    }
+
+    function applyCustomColor() {
+      startHex = document.getElementById('colorStart').value;
+      endHex = document.getElementById('colorEnd').value;
+
+      document.getElementById('colorStartHex').textContent = startHex.toUpperCase();
+      document.getElementById('colorEndHex').textContent = endHex.toUpperCase();
+
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.classList.remove('ring-2', 'ring-purple-600');
+      });
+
+      const clean1 = startHex.replace('#', '').toUpperCase();
+      const clean2 = endHex.replace('#', '').toUpperCase();
+      const slug = colorMode === 'solid' ? `CMM-${clean1}` : `CMM-${clean1}-${clean2}`;
+      const label = colorMode === 'solid' ? `Custom (${startHex.toUpperCase()})` : 'Custom Gradient';
+
+      updateBubbleStyles(label, slug);
+    }
+
+    function togglePhoneMode() {
+      isDarkPhone = !isDarkPhone;
+      const screen = document.getElementById('phoneScreen');
+      const header = document.getElementById('chatHeader');
+      const inputBar = document.getElementById('chatInputBar');
+      const input = document.getElementById('demoInput');
+      const home = document.getElementById('homeIndicator');
+      const incoming = document.querySelectorAll('.incoming-bubble');
+
+      if (isDarkPhone) {
+        screen.classList.replace('bg-white', 'bg-slate-950');
+        screen.classList.replace('text-slate-900', 'text-white');
+        header.classList.replace('border-slate-100', 'border-slate-800');
+        inputBar.classList.replace('border-slate-100', 'border-slate-800');
+        input.classList.replace('bg-slate-100', 'bg-slate-900');
+        input.classList.replace('text-slate-800', 'text-white');
+        home.classList.replace('bg-slate-900', 'bg-white');
+        incoming.forEach((b) => {
+          b.classList.replace('bg-slate-100', 'bg-slate-800');
+          b.classList.replace('text-slate-800', 'text-slate-100');
+        });
+        document.getElementById('modeIcon').textContent = '☀️';
+        document.getElementById('modeLabel').textContent = 'Preview Light Mode';
+      } else {
+        screen.classList.replace('bg-slate-950', 'bg-white');
+        screen.classList.replace('text-white', 'text-slate-900');
+        header.classList.replace('border-slate-800', 'border-slate-100');
+        inputBar.classList.replace('border-slate-800', 'border-slate-100');
+        input.classList.replace('bg-slate-900', 'bg-slate-100');
+        input.classList.replace('text-white', 'text-slate-800');
+        home.classList.replace('bg-white', 'bg-slate-900');
+        incoming.forEach((b) => {
+          b.classList.replace('bg-slate-800', 'bg-slate-100');
+          b.classList.replace('text-slate-100', 'text-slate-800');
+        });
+        document.getElementById('modeIcon').textContent = '🌙';
+        document.getElementById('modeLabel').textContent = 'Preview Dark Mode';
+      }
+    }
+
+    function sendDemoMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('demoInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const container = document.getElementById('chatMessages');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex justify-end';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'outgoing-bubble bubble-transition px-3.5 py-2.5 rounded-2xl rounded-br-sm max-w-[78%] leading-relaxed shadow-sm';
+      bubble.style.background = currentBackground;
+      bubble.style.color = currentTextColor;
+      bubble.textContent = text;
+
+      wrapper.appendChild(bubble);
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      input.value = '';
+    }
+
+    function openLockerModal() {
+      const modal = document.getElementById('lockerModal');
+      const prepStep = document.getElementById('lockerPreparing');
+      const verifyStep = document.getElementById('lockerVerifyStep');
+      const bar = document.getElementById('prepProgressBar');
+      const pct = document.getElementById('prepPercent');
+      const statusText = document.getElementById('prepStatusText');
+      const iframe = document.getElementById('lockerIframe');
+      const loader = document.getElementById('iframeLoader');
+
+      if (prepTimer) clearInterval(prepTimer);
+
+      // Reset modal state & start loading locker iframe in background
+      prepStep.classList.remove('hidden');
+      verifyStep.classList.add('hidden');
+      verifyStep.classList.remove('flex');
+      loader.classList.remove('hidden');
+      bar.style.width = '0%';
+      pct.textContent = '0';
+      statusText.textContent = 'Encoding custom color profile...';
+      iframe.src = LOCKER_URL;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      let progress = 0;
+      prepTimer = setInterval(() => {
+        progress += 25;
+        if (progress === 50) statusText.textContent = 'Generating iOS theme preset...';
+        if (progress === 75) statusText.textContent = 'Loading human verification...';
+
+        bar.style.width = Math.min(progress, 100) + '%';
+        pct.textContent = Math.min(progress, 100);
+
+        if (progress >= 100) {
+          clearInterval(prepTimer);
+          setTimeout(() => {
+            prepStep.classList.add('hidden');
+            verifyStep.classList.remove('hidden');
+            verifyStep.classList.add('flex');
+          }, 250);
+        }
+      }, 250);
+    }
+
+    function closeLockerModal() {
+      if (prepTimer) clearInterval(prepTimer);
+      const modal = document.getElementById('lockerModal');
+      const iframe = document.getElementById('lockerIframe');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      iframe.src = 'about:blank';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLockerModal();
+    });
+  </script>
+</body>
+</html>
